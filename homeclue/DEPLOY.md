@@ -7,8 +7,11 @@ serviço aponta para essa pasta.
 
 1. [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo** → `MrPach3co/Teste-01`.
 2. No serviço: **Settings → Source → Root Directory** = `homeclue`. O Railway usa
-   `homeclue/Dockerfile` e `homeclue/railway.toml`.
-3. **Settings → Source → Branch**: a branch que deve ir ao ar.
+   `homeclue/Dockerfile`.
+3. **Settings → Config-as-code → Railway Config File** = `/homeclue/railway.toml`.
+   O arquivo de configuração não acompanha o Root Directory: sem esse caminho
+   absoluto, o Railway ignora o `railway.toml` (healthcheck e política de reinício).
+4. **Settings → Source → Branch** = `main`.
 
 ## 2. Banco
 
