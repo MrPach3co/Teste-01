@@ -80,6 +80,14 @@ def excluir(lead_id: int, imobiliaria: Imobiliaria = Depends(obter_imobiliaria_a
     db.commit()
 
 
+def _celula_segura(valor) -> str:
+    """Nome e mensagem vêm do formulário público: um texto como
+    "=HYPERLINK(...)" viraria fórmula ao abrir o CSV no Excel. Prefixar com
+    apóstrofo faz a planilha tratar a célula como texto."""
+    texto = "" if valor is None else str(valor)
+    return "'" + texto if texto[:1] in ("=", "+", "-", "@", "\t", "\r") else texto
+
+
 @router.get("/exportar.csv")
 def exportar_csv(imobiliaria: Imobiliaria = Depends(obter_imobiliaria_atual), db: Session = Depends(obter_db)):
     leads = db.scalars(select(Lead).where(Lead.imobiliaria_id == imobiliaria.id).order_by(Lead.criado_em.desc())).all()
@@ -88,13 +96,13 @@ def exportar_csv(imobiliaria: Imobiliaria = Depends(obter_imobiliaria_atual), db
     escritor.writerow(["data", "codigo", "origem", "nome", "email", "telefone", "status", "valor_negocio", "imovel",
                        "o_que_procura", "compatibilidade", "mensagem", "notas"])
     for lead in leads:
-        escritor.writerow([
+        escritor.writerow([_celula_segura(c) for c in [
             lead.criado_em.strftime("%d/%m/%Y %H:%M"), lead.codigo or "", _ORIGENS.get(lead.origem, lead.origem),
             lead.nome or "", lead.email or "", lead.telefone or "", lead.status,
             f"{lead.valor_negocio:.2f}".replace(".", ",") if lead.valor_negocio else "",
             lead.imovel.titulo if lead.imovel else "", lead.resumo_busca or lead.busca_texto or "",
             f"{lead.match}%" if lead.match is not None else "", lead.mensagem, lead.notas,
-        ])
+        ]])
     nome_arquivo = f"leads-{agora_utc():%Y-%m-%d}.csv"
     return StreamingResponse(
         iter(["﻿" + saida.getvalue()]),  # BOM para o Excel abrir com acentos certos

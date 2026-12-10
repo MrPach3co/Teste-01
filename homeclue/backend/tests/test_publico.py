@@ -174,3 +174,44 @@ def test_registro_guarda_lacunas_para_o_relatorio(client, db):
     _buscar(client, "casa em Olaria com fogão a lenha")
     registro = db.query(RegistroBusca).one()
     assert registro.lacunas and any("Fogão a lenha" in v for v in registro.lacunas.values())
+
+
+def test_demo_tem_teto_proprio_de_buscas_com_ia(client, monkeypatch, db):
+    from app.models import Imobiliaria
+    from app.services import limites
+
+    demo = db.query(Imobiliaria).filter(Imobiliaria.chave_publica == "pk_demo").one()
+    assert demo.plano == "premium"  # sem o teto, herdaria as 30.000 buscas/mês do Premium
+    assert limites.limite_de_buscas(demo) == 500
+    monkeypatch.setattr(limites, "contar_buscas_mes", lambda db, imobiliaria_id: 500)
+    assert limites.cota_de_buscas_esgotada(db, demo)
+    # A busca continua funcionando (motor de regras), só sem IA.
+    assert client.post("/api/publico/pk_demo/buscar", json={"texto": "casa com lareira"}).status_code == 200
+
+
+def test_previa_de_link_no_whatsapp_nao_cria_lead(client, db):
+    resposta = client.get("/api/publico/pk_demo/whatsapp?sessao=s9",
+                          headers={"User-Agent": "WhatsApp/2.24.1 A"}, follow_redirects=False)
+    assert resposta.status_code == 404
+    assert db.query(Lead).count() == 0
+
+
+def test_pagina_simples_escapa_nome_da_imobiliaria(client):
+    headers = cadastrar(client, nome_imobiliaria="Imob <b>X</b>")
+    chave = client.get("/api/auth/sessao", headers=headers).json()["imobiliaria"]["chave_publica"]
+    resposta = client.get(f"/api/publico/{chave}/whatsapp", follow_redirects=False)
+    assert "<b>X</b>" not in resposta.text and "&lt;b&gt;X&lt;/b&gt;" in resposta.text
+
+
+def test_csv_de_leads_nao_executa_formula(client):
+    headers = cadastrar(client)
+    chave = client.get("/api/auth/sessao", headers=headers).json()["imobiliaria"]["chave_publica"]
+    client.post(f"/api/publico/{chave}/leads", json={
+        "nome": "=HYPERLINK(\"http://x\",\"clique\")", "telefone": "+55 22 99999-1111",
+        "mensagem": "+1 ligar", "aceitou_contato": True})
+    import csv
+    import io
+
+    texto = client.get("/api/leads/exportar.csv", headers=headers).text.lstrip("\ufeff")
+    linha = list(csv.DictReader(io.StringIO(texto), delimiter=";"))[0]
+    assert linha["nome"].startswith("'=HYPERLINK") and linha["mensagem"] == "'+1 ligar"
