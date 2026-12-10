@@ -33,6 +33,7 @@ PRECOS_USD_POR_MTOK: dict[str, tuple[float, float]] = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-sonnet-5": (2.00, 10.00),
     "claude-haiku-5-5": (0.10, 0.50),
+    "claude-fable-5-2": (8.00, 40.00),
     "claude-fable-5-1": (10.00, 50.00),
 }
 
@@ -62,13 +63,16 @@ class UsoIA:
         uso = getattr(resposta, "usage", None)
         if uso is None:
             return
-        entrada = (uso.input_tokens or 0) + (getattr(uso, "cache_read_input_tokens", 0) or 0) \
-            + (getattr(uso, "cache_creation_input_tokens", 0) or 0)
+        lidos = getattr(uso, "cache_read_input_tokens", 0) or 0
+        gravados = getattr(uso, "cache_creation_input_tokens", 0) or 0
+        entrada = (uso.input_tokens or 0) + lidos + gravados
         saida = uso.output_tokens or 0
         self.modelo = modelo()
         self.tokens_entrada += entrada
         self.tokens_saida += saida
-        self.custo_usd += custo_usd(self.modelo, entrada, saida)
+        # Leitura do cache custa 0,1x a entrada e gravação 1,25x (tabela da Anthropic).
+        entrada_equivalente = (uso.input_tokens or 0) + 0.1 * lidos + 1.25 * gravados
+        self.custo_usd += custo_usd(self.modelo, entrada_equivalente, saida)
         self.chamadas += 1
 
 

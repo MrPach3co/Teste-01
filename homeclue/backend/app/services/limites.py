@@ -6,6 +6,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.core.config import obter_settings
 from app.core.planos import NOMES_RECURSOS, obter_plano, tem_recurso
 from app.core.tempo import agora_utc
 from app.models import Imobiliaria, Imovel, RegistroBusca, Usuario
@@ -71,6 +72,17 @@ def garantir_recurso(imobiliaria: Imobiliaria, recurso: str) -> None:
         _bloquear(f"{NOMES_RECURSOS.get(recurso, recurso)} faz parte de um plano superior. Veja em Plano.")
 
 
+_CHAVE_DEMO = "pk_demo"  # mesma de services.seed.CHAVE_DEMO (importar de lá criaria ciclo)
+
+
+def limite_de_buscas(imobiliaria: Imobiliaria) -> int | None:
+    limite = obter_plano(imobiliaria.plano).limite_buscas_mes
+    if imobiliaria.chave_publica == _CHAVE_DEMO:
+        teto = obter_settings().demo_limite_buscas_ia_mes
+        limite = teto if limite is None else min(limite, teto)
+    return limite
+
+
 def cota_de_buscas_esgotada(db: Session, imobiliaria: Imobiliaria) -> bool:
-    plano = obter_plano(imobiliaria.plano)
-    return plano.limite_buscas_mes is not None and contar_buscas_mes(db, imobiliaria.id) >= plano.limite_buscas_mes
+    limite = limite_de_buscas(imobiliaria)
+    return limite is not None and contar_buscas_mes(db, imobiliaria.id) >= limite

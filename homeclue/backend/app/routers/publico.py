@@ -6,6 +6,8 @@ IP. Nada aqui expõe dados de outros clientes nem dados pessoais de leads.
 """
 
 import json
+import re
+from html import escape
 from collections import Counter
 from urllib.parse import quote
 
@@ -279,10 +281,18 @@ def detalhe(request: Request, chave: str, imovel_id: int, sessao: str | None = N
 
 
 def _pagina_simples(titulo: str, texto: str) -> HTMLResponse:
+    titulo, texto = escape(titulo), escape(texto)  # o nome da imobiliária é texto livre
     html = (f"<!doctype html><html lang='pt-BR'><meta charset='utf-8'><meta name='viewport' "
             f"content='width=device-width,initial-scale=1'><title>{titulo}</title><body style='font-family:system-ui;"
             f"padding:32px;max-width:520px;margin:auto;color:#1B1A17'><h2>{titulo}</h2><p>{texto}</p></body></html>")
     return HTMLResponse(html, status_code=404)
+
+
+_E_ROBO = re.compile(
+    r"bot|crawl|spider|slurp|facebookexternalhit|facebot|whatsapp/|telegrambot|discordbot|skypeuripreview|"
+    r"preview|headlesschrome|curl/|wget/|python-requests|httpx",
+    re.IGNORECASE,
+)
 
 
 @router.get("/{chave}/whatsapp", include_in_schema=False)
@@ -292,6 +302,10 @@ def whatsapp(request: Request, chave: str, imovel: int | None = None, unidade: i
     """Botão de lead: registra o contato (sem dado pessoal) e leva a pessoa ao
     WhatsApp do corretor com o resumo da busca e um código para acompanhar."""
     imobiliaria = _imobiliaria_pela_chave(chave, db)
+    if _E_ROBO.search(request.headers.get("user-agent", "")):
+        # Prévia de link (WhatsApp, Instagram, Google…) não é contato de comprador:
+        # não cria lead, não conta na conversão e não gera cobrança por lead.
+        return _pagina_simples(imobiliaria.nome, "Fale com a imobiliária pelo WhatsApp.")
     imovel_obj = _imovel_visivel(db, imobiliaria, imovel)
     unidade_obj = db.get(Unidade, unidade) if unidade else None
     if unidade_obj is not None and unidade_obj.empreendimento.imobiliaria_id != imobiliaria.id:
@@ -337,8 +351,6 @@ def whatsapp(request: Request, chave: str, imovel: int | None = None, unidade: i
 def _previa_whatsapp_demo(texto: str, codigo: str) -> HTMLResponse:
     """Na demonstração não existe corretor de verdade: mostramos a mensagem que
     iria para o WhatsApp em vez de abrir uma conversa com um número qualquer."""
-    from html import escape
-
     html = (
         "<!doctype html><html lang='pt-BR'><meta charset='utf-8'><meta name='viewport' content='width=device-width,"
         "initial-scale=1'><title>Prévia do WhatsApp — Homeclue</title><body style='font-family:system-ui;background:"

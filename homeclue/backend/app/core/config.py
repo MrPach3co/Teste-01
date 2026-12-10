@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     # decide o preço da assinatura — veja o relatório de custo no /admin.html.
     anthropic_api_key: str | None = None
     anthropic_modelo: str = "claude-opus-5-5"
+    # A demonstração (pk_demo) fica aberta no site da Homeclue para qualquer
+    # visitante. Sem este teto ela herdaria as 30.000 buscas/mês do Premium.
+    # Passado o teto, a demo continua buscando com o motor de regras, sem custo.
+    demo_limite_buscas_ia_mes: int = 500
 
     # Stripe — sem STRIPE_SECRET_KEY o checkout fica desativado.
     stripe_secret_key: str | None = None
