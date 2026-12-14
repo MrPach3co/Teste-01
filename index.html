@@ -461,8 +461,8 @@ function refreshChips(){const c=$('#chips');if(c)c.outerHTML=chips()}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;
   document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-current',x===b));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!=='t-'+tab));render();scrollTo(0,0)});
-document.addEventListener('change',e=>{
-  const el=e.target,k=el.dataset&&el.dataset.k;if(!k)return;
+function upd(el){
+  const k=el&&el.dataset&&el.dataset.k;if(!k)return;
   const p=k.split('|'),v=el.type==='checkbox'?el.checked:el.value.trim();
   if(p[0]==='ph'){S.prof.ph[p[1]]=v?ymd(new Date()):null;save('prof');rProg();return}
   const D=day(cur,true);
@@ -475,7 +475,11 @@ document.addEventListener('change',e=>{
   else if(p[0]==='sleep'){D.sleep=v;refreshChips()}
   else if(p[0]==='note')D.note=v;
   save('day-'+cur);
-});
+}
+document.addEventListener('change',e=>upd(e.target));
+document.addEventListener('input',e=>{const t=e.target;if((t.tagName==='INPUT'&&t.type!=='checkbox'&&t.type!=='date')||t.tagName==='TEXTAREA')upd(t)});
+const flush=()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.k)upd(a);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='prev'||a==='next'||a==='today'){cur=a==='today'?ymd(new Date()):addD(cur,a==='prev'?-1:1);render();return}
