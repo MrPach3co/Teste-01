@@ -24,8 +24,13 @@ LANCAMENTOS = "lancamentos"
 BUSCA_POR_FOTO = "busca_por_foto"
 ANALISE_FOTOS = "analise_fotos"
 
-_FASE_2 = frozenset({COMPARADOR, RANKINGS, CONTEXTO_BAIRRO, RELATORIO_DEMANDA})
-_PREMIUM = frozenset({PLANTA_INTERATIVA, MAQUETE_3D, LANCAMENTOS, BUSCA_POR_FOTO, ANALISE_FOTOS})
+# Escada de valor (dez/2026): cada degrau tem um motivo claro para subir.
+# - Essencial: o núcleo + ferramentas de busca, com o crédito "busca por Homeclue".
+# - Profissional: + relatório de demanda (o que captar) e vídeo de drone.
+# - Premium: + recursos visuais, busca por foto e widget sem a marca (white label).
+_BASE = frozenset({COMPARADOR, RANKINGS, CONTEXTO_BAIRRO})
+_PROFISSIONAL = _BASE | {RELATORIO_DEMANDA, MIDIA_DRONE}
+_PREMIUM = _PROFISSIONAL | {PLANTA_INTERATIVA, MAQUETE_3D, LANCAMENTOS, BUSCA_POR_FOTO, ANALISE_FOTOS, SEM_MARCA}
 
 NOMES_RECURSOS = {
     COMPARADOR: "Comparador de imóveis",
@@ -63,22 +68,24 @@ class Plano:
 
 
 PLANOS: dict[str, Plano] = {
+    # O teste mostra o que o Profissional entrega (relatório de demanda), para
+    # puxar a assinatura, mas com a marca Homeclue e poucos imóveis.
     "gratis": Plano(
         id="gratis", nome="Teste grátis", limite_imoveis=30, limite_buscas_mes=300, limite_usuarios=1,
-        recursos=_FASE_2, destaque="Para conhecer no seu site",
+        recursos=_BASE | {RELATORIO_DEMANDA}, destaque="Para conhecer no seu site",
     ),
     "essencial": Plano(
         id="essencial", nome="Essencial", limite_imoveis=150, limite_buscas_mes=3_000, limite_usuarios=3,
-        recursos=_FASE_2 | {SEM_MARCA}, destaque="Para imobiliárias pequenas",
+        recursos=_BASE, destaque="Para imobiliárias pequenas",
     ),
     "profissional": Plano(
-        id="profissional", nome="Profissional", limite_imoveis=600, limite_buscas_mes=10_000, limite_usuarios=10,
-        recursos=_FASE_2 | {SEM_MARCA, MIDIA_DRONE}, destaque="Para carteiras maiores",
+        id="profissional", nome="Profissional", limite_imoveis=500, limite_buscas_mes=10_000, limite_usuarios=10,
+        recursos=_PROFISSIONAL, destaque="Relatório de demanda para saber o que captar",
     ),
     "premium": Plano(
         id="premium", nome="Premium", limite_imoveis=None, limite_buscas_mes=30_000, limite_usuarios=30,
-        recursos=_FASE_2 | _PREMIUM | {SEM_MARCA, MIDIA_DRONE},
-        destaque="Planta interativa, 3D, lançamentos e busca por foto",
+        recursos=_PREMIUM,
+        destaque="Sem a marca Homeclue, com planta, 3D, lançamentos e busca por foto",
     ),
 }
 

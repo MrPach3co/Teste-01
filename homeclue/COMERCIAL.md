@@ -25,8 +25,9 @@ Peça à Correta (ou ao suporte do Imobzi, com autorização dela) **o link do X
 que o Imobzi envia para o Grupo OLX (ZAP/VivaReal)**. Esse formato (VRSync) é
 o que a Homeclue lê. No painel: **Integração XML → colar o link →
 Salvar e sincronizar**. Se o Imobzi só gerar arquivo, use "envie o arquivo XML".
-Com 1.107 imóveis, a Correta precisa do plano Premium (ilimitado) ou de um
-plano negociado.
+Com 1.107 imóveis, a Correta entra no plano Premium (ilimitado, sem a marca
+Homeclue). Proposta: 60 dias grátis, depois preço de fundador R$ 1.048/mês
+(-30%) por 12 meses, depois R$ 1.497.
 
 ## Outras imobiliárias para abordar em paralelo
 

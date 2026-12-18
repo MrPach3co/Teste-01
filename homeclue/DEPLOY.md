@@ -31,7 +31,7 @@ demonstração e sobe o servidor (com a fila de tarefas dentro dele).
 | `URL_PUBLICA` | domínio final, ex. `https://homeclue.com.br` (sem `/` no fim) — vai nos links dos e-mails |
 | `ADMIN_EMAILS` | seu e-mail (acesso ao `/admin.html`) |
 | `ANTHROPIC_API_KEY` | chave da Anthropic (console.anthropic.com) — liga a IA |
-| `ANTHROPIC_MODELO` | `claude-opus-5-5` (padrão). Compare o custo com `claude-haiku-5-5` (ver PENDENCIAS.md) |
+| `ANTHROPIC_MODELO` | `claude-haiku-5-5` (padrão, o único que dá lucro com o plano usado até o limite). Compare a qualidade com `claude-opus-5-5` (ver PENDENCIAS.md) |
 | `PRECO_PLANO_ESSENCIAL`, `PRECO_PLANO_PROFISSIONAL`, `PRECO_PLANO_PREMIUM` | preços exibidos (R$/mês) |
 | `SMTP_HOST`, `SMTP_PORTA`, `SMTP_USUARIO`, `SMTP_SENHA`, `EMAIL_REMETENTE` | passo 6 (e-mail) |
 | `STRIPE_*` | passo 5 (opcional) |
