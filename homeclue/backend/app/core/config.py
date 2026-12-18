@@ -21,8 +21,11 @@ class Settings(BaseSettings):
 
     # IA (Claude). O modelo é configurável porque o custo por busca é o que
     # decide o preço da assinatura — veja o relatório de custo no /admin.html.
+    # Haiku é o padrão porque é o único que dá lucro com o plano usado até o
+    # limite (~R$ 0,005/busca contra ~R$ 0,21 do Opus). Confirme a qualidade
+    # com `python -m app.avaliacao` antes do piloto.
     anthropic_api_key: str | None = None
-    anthropic_modelo: str = "claude-opus-5-5"
+    anthropic_modelo: str = "claude-haiku-5-5"
 
     # Stripe — sem STRIPE_SECRET_KEY o checkout fica desativado.
     stripe_secret_key: str | None = None
@@ -38,9 +41,9 @@ class Settings(BaseSettings):
 
     # Preços exibidos dos planos (R$/mês). Ficam em variável porque o
     # documento de produto deixa o preço "a definir" depois de medir o custo de IA.
-    preco_plano_essencial: int = 297
-    preco_plano_profissional: int = 497
-    preco_plano_premium: int = 997
+    preco_plano_essencial: int = 497
+    preco_plano_profissional: int = 897
+    preco_plano_premium: int = 1497
 
     # URL pública do app (snippet do widget, retornos do Stripe, User-Agent).
     url_publica: str = "http://localhost:8000"

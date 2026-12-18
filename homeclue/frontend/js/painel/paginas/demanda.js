@@ -24,7 +24,7 @@ export async function render(pagina) {
   pagina.appendChild(cabecalho('Relatório de demanda', 'O que as pessoas procuram no seu site, o que acham e o que falta no seu estoque — para saber que imóvel captar.', periodo));
 
   if (!temRecurso('relatorio_demanda')) {
-    pagina.appendChild(aviso_bloqueado('O relatório de demanda faz parte dos planos pagos.'));
+    pagina.appendChild(aviso_bloqueado('O relatório de demanda faz parte dos planos Profissional e Premium.'));
   } else {
     const r = await api(`/api/painel/demanda?dias=${dias}`);
     const resumo = el('div', 'kpis');

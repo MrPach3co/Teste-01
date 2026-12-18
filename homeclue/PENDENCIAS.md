@@ -41,7 +41,7 @@ Legenda: ✅ pronto e testado · ⚠️ pronto, mas depende de algo externo ·
 
 | Item | Situação | O que falta |
 |---|---|---|
-| Assinatura mensal por faixa de estoque | ✅ 4 planos | **Preços**: os valores (R$ 297 / 497 / 997) são provisórios e mudam por variável de ambiente, sem mexer no código. Defina depois de medir o custo (abaixo). Atenção: a Correta tem ~1.107 imóveis no site, então só cabe no Premium (ilimitado) — vale um plano "Rede" negociado. |
+| Assinatura mensal por faixa de estoque | ✅ 4 planos | Preços de lista (dez/2026): **Essencial R$ 497** (até 150 imóveis, com o crédito "busca por Homeclue"), **Profissional R$ 897** (até 500, + relatório de demanda e drone, com o crédito), **Premium R$ 1.497** (ilimitado, + planta, 3D, lançamentos, busca por foto e sem a marca). Mudam por variável de ambiente, sem mexer no código. Descontos de fundador, implantação e anual são comerciais (fora do código). A Correta (~1.107 imóveis) entra no Premium. |
 | Valor por resultado | ✅ cobrança por lead entregue (Stripe) | **Comissão por contrato fechado não dá para comprovar por software**: o fechamento acontece fora do sistema. O que existe: cada lead tem um código que vai na mensagem do WhatsApp, e o corretor marca "fechado" e o valor no painel — isso serve de base para um contrato de comissão, mas depende da boa-fé da imobiliária. Cobrar por lead entregue é mensurável e já está pronto. |
 | Premium por imóvel (maquete) | ✅ pagamento avulso por imóvel | Conta no Stripe. |
 
@@ -56,13 +56,13 @@ feita (mesmo pedido no mesmo anúncio) saem do cache e custam zero. Conta feita
 com a tabela de preços atual da Anthropic, cotação de R$ 5,60 e pedidos livres
 em 40% das buscas:
 
-| Modelo | Por busca | 3.000 buscas (Essencial, R$ 297) | 10.000 (Profissional, R$ 497) | 30.000 (Premium, R$ 997) |
+| Modelo | Por busca | 3.000 buscas (Essencial, R$ 497) | 10.000 (Profissional, R$ 897) | 30.000 (Premium, R$ 1.497) |
 |---|---|---|---|---|
-| Claude Opus 5.5 (o padrão hoje) | ~R$ 0,21 | ~R$ 630 | ~R$ 2.100 | ~R$ 6.300 |
+| Claude Opus 5.5 | ~R$ 0,21 | ~R$ 630 | ~R$ 2.100 | ~R$ 6.300 |
 | Claude Sonnet 5.5 | ~R$ 0,11 | ~R$ 315 | ~R$ 1.050 | ~R$ 3.150 |
-| Claude Haiku 5.5 | ~R$ 0,005 | ~R$ 16 | ~R$ 53 | ~R$ 158 |
+| Claude Haiku 5.5 (o padrão hoje) | ~R$ 0,005 | ~R$ 16 | ~R$ 53 | ~R$ 158 |
 
-O teste grátis também usa a IA: até 300 buscas por mês, ~R$ 63 por conta no Opus.
+O teste grátis também usa a IA: até 300 buscas por mês, ~R$ 1,50 por conta no Haiku (~R$ 63 no Opus).
 
 **Conclusão:** com o modelo mais forte, os planos dão prejuízo se o cliente
 usar o limite todo. Antes de definir preço: (1) ligue a IA, (2) rode

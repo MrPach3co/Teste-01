@@ -47,10 +47,10 @@ def test_interpretacao_valida_o_que_a_ia_devolve(falso):
     criterios = interpretacao.interpretar("casa...", Criterios(), [], ["Olaria", "Centro"], ["Nova Friburgo"], uso)
     assert criterios.bairros == ["Olaria"] and criterios.caracteristicas == ["jardim"]
     chamada = c.chamadas[0]
-    assert chamada["model"] == "claude-opus-5-5"
+    assert chamada["model"] == "claude-haiku-5-5"
     assert chamada["output_config"]["format"]["type"] == "json_schema" and chamada["output_config"]["effort"] == "low"
     assert "tool_choice" not in chamada
-    assert uso.tokens_entrada == 1000 and uso.custo_usd == pytest.approx((1000 * 4 + 200 * 20) / 1_000_000)
+    assert uso.tokens_entrada == 1000 and uso.custo_usd == pytest.approx((1000 * 0.10 + 200 * 0.50) / 1_000_000)
 
 
 def test_trava_descarta_citacao_inventada(falso):
